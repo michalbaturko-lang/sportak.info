@@ -1,10 +1,14 @@
 'use client'
 
-import { teams, news, matches, getTeamsByPoints, getTeamById } from '@/data/teams'
+import { teams, matches, getTeamsByPoints, getTeamById } from '@/data/teams'
+import { getHockeyTeamsByPoints } from '@/data/hockey'
 import Link from 'next/link'
+import LiveMatches from '@/components/LiveMatches'
+import LiveNews from '@/components/LiveNews'
 
 export default function Home() {
-  const sortedTeams = getTeamsByPoints().slice(0, 10) // Top 10 týmů
+  const sortedTeams = getTeamsByPoints().slice(0, 10)
+  const sortedHockeyTeams = getHockeyTeamsByPoints().slice(0, 10)
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-purple-900/20 to-slate-900">
@@ -41,56 +45,20 @@ export default function Home() {
               Sportak.info
             </span>
           </h1>
-          <p className="text-xl text-gray-300">Tvůj sportovní portál - Fotbal a Hokej živě!</p>
+          <p className="text-xl text-gray-300">Tvůj sportovní portál - Fotbal a Hokej!</p>
         </div>
       </div>
 
       <main className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
-          {/* Main Content - News */}
+          {/* Main Content */}
           <div className="lg:col-span-2">
-            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-              <span className="text-3xl">📰</span> Novinky
-            </h2>
+            {/* Live News from API */}
+            <LiveNews />
 
-            {/* Featured News */}
-            {news.filter(n => n.featured).map((item) => (
-              <div
-                key={item.id}
-                className="bg-gradient-to-r from-purple-900/50 to-blue-900/50 rounded-2xl p-6 mb-6 border border-purple-500/30"
-              >
-                <span className="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                  {item.tag}
-                </span>
-                <h3 className="text-2xl font-bold text-white mt-3 mb-2">{item.title}</h3>
-                <p className="text-gray-300">{item.content}</p>
-                <p className="text-gray-500 text-sm mt-3">{item.date}</p>
-              </div>
-            ))}
-
-            {/* Other News */}
-            <div className="grid md:grid-cols-2 gap-4">
-              {news.filter(n => !n.featured).map((item) => (
-                <div
-                  key={item.id}
-                  className="bg-slate-800/50 rounded-xl p-5 border border-slate-700/50 hover:border-purple-500/50 transition-colors"
-                >
-                  <div className="flex items-start justify-between mb-2">
-                    <span className="text-2xl">{item.emoji}</span>
-                    <span className="bg-purple-600/50 text-purple-200 text-xs px-2 py-1 rounded">
-                      {item.tag}
-                    </span>
-                  </div>
-                  <h3 className="font-bold text-white mb-2">{item.title}</h3>
-                  <p className="text-gray-400 text-sm">{item.content}</p>
-                  <p className="text-gray-500 text-xs mt-2">{item.date}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Matches Section */}
+            {/* Static Matches from data */}
             <h2 className="text-2xl font-bold text-white mt-10 mb-6 flex items-center gap-3">
-              <span className="text-3xl">⚔️</span> Zápasy
+              <span className="text-3xl">⚔️</span> Zápasy Premier League
             </h2>
 
             <div className="space-y-4">
@@ -138,11 +106,14 @@ export default function Home() {
           </div>
 
           {/* Sidebar */}
-          <div>
-            {/* Standings */}
-            <div className="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50 mb-6">
+          <div className="space-y-6">
+            {/* Live Matches */}
+            <LiveMatches />
+
+            {/* Premier League Standings */}
+            <div className="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50">
               <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <span>🏆</span> Tabulka Premier League
+                <span>🏆</span> Premier League
               </h3>
 
               <div className="space-y-2">
@@ -174,10 +145,45 @@ export default function Home() {
               </Link>
             </div>
 
-            {/* Top Scorers Preview */}
+            {/* Extraliga Standings */}
             <div className="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50">
               <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                <span>⚽</span> Nejlepší střelci
+                <span>🏒</span> Tipsport extraliga
+              </h3>
+
+              <div className="space-y-2">
+                {sortedHockeyTeams.map((team, index) => (
+                  <Link
+                    key={team.id}
+                    href={`/hokej/${team.id}`}
+                    className="flex items-center gap-3 p-2 rounded-lg hover:bg-slate-700/50 transition-colors"
+                  >
+                    <span className={`w-6 text-center font-bold ${
+                      index < 4 ? 'text-green-400' :
+                      index < 8 ? 'text-blue-400' :
+                      'text-gray-400'
+                    }`}>
+                      {index + 1}
+                    </span>
+                    <img src={team.logoUrl} alt={team.shortName} className="w-6 h-6 object-contain" />
+                    <span className="flex-1 text-white text-sm truncate">{team.shortName}</span>
+                    <span className="text-blue-400 font-bold text-sm">{team.points}</span>
+                  </Link>
+                ))}
+              </div>
+
+              <Link
+                href="/hokej"
+                className="block text-center mt-4 text-blue-400 hover:text-blue-300 text-sm"
+              >
+                Zobrazit všechny týmy →
+              </Link>
+            </div>
+
+            {/* Top Scorers */}
+            <div className="bg-slate-800/50 rounded-2xl p-5 border border-slate-700/50">
+              <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                <span>⚽</span> Nejlepší střelci PL
               </h3>
 
               <div className="space-y-3">
@@ -227,7 +233,7 @@ export default function Home() {
       <footer className="bg-slate-900/80 border-t border-purple-500/30 mt-12 py-8">
         <div className="max-w-7xl mx-auto px-4 text-center">
           <p className="text-gray-400">
-            Vytvořil <span className="text-purple-400 font-semibold">Míša</span> (9 let) |
+            Vytvořil <span className="text-purple-400 font-semibold">Míša</span> |
             <span className="ml-2">⚽ Sportak.info 2025</span>
           </p>
         </div>

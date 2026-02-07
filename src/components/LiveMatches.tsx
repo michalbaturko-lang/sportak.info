@@ -13,6 +13,7 @@ interface LiveMatch {
   competition: string
   competitionIcon: string
   startTime?: string
+  date?: string
 }
 
 export default function LiveMatches() {
@@ -35,7 +36,6 @@ export default function LiveMatches() {
 
   useEffect(() => {
     fetchMatches()
-    // Aktualizace každých 30 sekund
     const interval = setInterval(fetchMatches, 30000)
     return () => clearInterval(interval)
   }, [])
@@ -66,18 +66,17 @@ export default function LiveMatches() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
           </span>
-          Živé výsledky
+          Zivy vysledky
         </h3>
         <span className="text-xs text-gray-500">
-          Aktualizováno: {lastUpdate}
+          Aktualizovano: {lastUpdate}
         </span>
       </div>
 
-      {/* Živé zápasy */}
       {liveMatches.length > 0 && (
         <div className="mb-4">
           <div className="text-xs text-red-400 font-semibold mb-2 uppercase tracking-wide">
-            🔴 Právě se hraje
+            Prave se hraje
           </div>
           <div className="space-y-2">
             {liveMatches.map((match) => (
@@ -104,11 +103,10 @@ export default function LiveMatches() {
         </div>
       )}
 
-      {/* Naplánované zápasy */}
       {scheduledMatches.length > 0 && (
         <div className="mb-4">
           <div className="text-xs text-blue-400 font-semibold mb-2 uppercase tracking-wide">
-            📅 Dnes se hraje
+            Dnes se hraje
           </div>
           <div className="space-y-2">
             {scheduledMatches.map((match) => (
@@ -118,7 +116,7 @@ export default function LiveMatches() {
               >
                 <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
                   <span>{match.competitionIcon} {match.competition}</span>
-                  <span className="text-blue-400">{match.startTime}</span>
+                  <span className="text-blue-400">{match.date} {match.startTime}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-300 text-sm flex-1">{match.homeTeam}</span>
@@ -133,11 +131,10 @@ export default function LiveMatches() {
         </div>
       )}
 
-      {/* Ukončené zápasy */}
       {finishedMatches.length > 0 && (
         <div>
           <div className="text-xs text-green-400 font-semibold mb-2 uppercase tracking-wide">
-            ✅ Dokončené
+            Dokoncene
           </div>
           <div className="space-y-2">
             {finishedMatches.map((match) => (
@@ -147,7 +144,7 @@ export default function LiveMatches() {
               >
                 <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
                   <span>{match.competitionIcon} {match.competition}</span>
-                  <span className="text-green-400">Konec</span>
+                  <span className="text-green-400">{match.date} Konec</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-gray-400 text-sm flex-1">{match.homeTeam}</span>
@@ -166,7 +163,7 @@ export default function LiveMatches() {
 
       {matches.length === 0 && (
         <p className="text-gray-500 text-center py-4">
-          Žádné zápasy k zobrazení
+          Zadne zapasy k zobrazeni
         </p>
       )}
     </div>
