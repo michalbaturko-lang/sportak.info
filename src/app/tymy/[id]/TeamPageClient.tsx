@@ -89,10 +89,9 @@ export default function TeamPageClient({ team }: { team: Team }) {
             <div className="bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={team.stadiumImageUrl}
+                src={`/api/stadium-image?url=${encodeURIComponent(team.stadiumImageUrl)}`}
                 alt={`Stadion ${team.stadium}`}
                 className="w-full h-64 object-cover"
-                referrerPolicy="no-referrer"
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = 'none'
                 }}

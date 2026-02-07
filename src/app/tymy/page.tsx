@@ -51,10 +51,10 @@ export default function TeamsPage() {
               {/* Stadion preview */}
               <div className="h-32 overflow-hidden relative">
                 <img
-                  src={team.stadiumImageUrl}
+                  src={`/api/stadium-image?url=${encodeURIComponent(team.stadiumImageUrl)}`}
                   alt={team.stadium}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                  referrerPolicy="no-referrer"
+                  onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent" />
                 <div className="absolute bottom-2 left-3 text-white text-sm font-semibold">

@@ -92,10 +92,10 @@ export default function HockeyTeamClient({ team }: { team: HockeyTeam }) {
             {/* Fotka arény */}
             <div className="bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50">
               <img
-                src={team.arenaImageUrl}
+                src={`/api/stadium-image?url=${encodeURIComponent(team.arenaImageUrl)}`}
                 alt={`Aréna ${team.arenaName}`}
                 className="w-full h-64 object-cover"
-                referrerPolicy="no-referrer"
+                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
               />
               <div className="p-4">
                 <h3 className="text-xl font-semibold text-white">{team.arenaName}</h3>

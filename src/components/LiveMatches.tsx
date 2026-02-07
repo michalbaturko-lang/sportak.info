@@ -16,17 +16,29 @@ interface LiveMatch {
   date?: string
 }
 
+interface MatchesResponse {
+  matches: LiveMatch[]
+  lastUpdate: string
+  liveCount: number
+  olympicBreak?: boolean
+  olympicBreakMessage?: string
+}
+
 export default function LiveMatches() {
   const [matches, setMatches] = useState<LiveMatch[]>([])
   const [loading, setLoading] = useState(true)
   const [lastUpdate, setLastUpdate] = useState<string>('')
+  const [olympicMessage, setOlympicMessage] = useState<string>('')
 
   const fetchMatches = async () => {
     try {
       const response = await fetch('/api/matches')
-      const data = await response.json()
+      const data: MatchesResponse = await response.json()
       setMatches(data.matches || [])
       setLastUpdate(new Date().toLocaleTimeString('cs-CZ'))
+      if (data.olympicBreakMessage) {
+        setOlympicMessage(data.olympicBreakMessage)
+      }
     } catch (error) {
       console.error('Error fetching matches:', error)
     } finally {
@@ -36,12 +48,16 @@ export default function LiveMatches() {
 
   useEffect(() => {
     fetchMatches()
-    const interval = setInterval(fetchMatches, 30000)
+    const interval = setInterval(fetchMatches, 60000)
     return () => clearInterval(interval)
   }, [])
 
   const scheduledMatches = matches.filter(m => m.status === 'scheduled')
   const finishedMatches = matches.filter(m => m.status === 'finished')
+
+  const plScheduled = scheduledMatches.filter(m => m.competition === 'Premier League')
+  const plFinished = finishedMatches.filter(m => m.competition === 'Premier League')
+  const elFinished = finishedMatches.filter(m => m.competition === 'Tipsport extraliga')
 
   if (loading) {
     return (
@@ -62,26 +78,27 @@ export default function LiveMatches() {
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
           <span>⚽🏒</span>
-          Výsledky zápasů
+          Zápasy
         </h3>
         <span className="text-xs text-gray-500">
           {lastUpdate}
         </span>
       </div>
 
-      {scheduledMatches.length > 0 && (
+      {/* Premier League - dnešní/nadcházející zápasy */}
+      {plScheduled.length > 0 && (
         <div className="mb-4">
-          <div className="text-xs text-blue-400 font-semibold mb-2 uppercase tracking-wide">
-            Nadcházející zápasy
+          <div className="text-xs text-purple-400 font-semibold mb-2 uppercase tracking-wide">
+            ⚽ Premier League - Matchweek 25
           </div>
           <div className="space-y-2">
-            {scheduledMatches.map((match) => (
+            {plScheduled.map((match) => (
               <div
                 key={match.id}
                 className="bg-slate-700/30 rounded-xl p-3 border border-slate-600/30"
               >
                 <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                  <span>{match.competitionIcon} {match.competition}</span>
+                  <span>{match.competition}</span>
                   <span className="text-blue-400">{match.date} {match.startTime}</span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -97,19 +114,20 @@ export default function LiveMatches() {
         </div>
       )}
 
-      {finishedMatches.length > 0 && (
-        <div>
+      {/* Premier League - odehrané */}
+      {plFinished.length > 0 && (
+        <div className="mb-4">
           <div className="text-xs text-green-400 font-semibold mb-2 uppercase tracking-wide">
-            Dokončené
+            ⚽ Odehrané - PL
           </div>
           <div className="space-y-2">
-            {finishedMatches.map((match) => (
+            {plFinished.map((match) => (
               <div
                 key={match.id}
                 className="bg-slate-700/20 rounded-xl p-3 border border-slate-600/20"
               >
                 <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
-                  <span>{match.competitionIcon} {match.competition}</span>
+                  <span>{match.competition}</span>
                   <span className="text-green-400">{match.date} Konec</span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -123,6 +141,47 @@ export default function LiveMatches() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Extraliga - odehrané + olympijská pauza */}
+      {elFinished.length > 0 && (
+        <div className="mb-4">
+          <div className="text-xs text-blue-400 font-semibold mb-2 uppercase tracking-wide">
+            🏒 Poslední zápasy extraligy
+          </div>
+          <div className="space-y-2">
+            {elFinished.slice(0, 5).map((match) => (
+              <div
+                key={match.id}
+                className="bg-slate-700/20 rounded-xl p-3 border border-slate-600/20"
+              >
+                <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
+                  <span>{match.competition}</span>
+                  <span className="text-blue-400">{match.date}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-400 text-sm flex-1">{match.homeTeam}</span>
+                  <div className="bg-slate-700/50 rounded-lg px-3 py-1 mx-2">
+                    <span className="text-lg font-bold text-gray-300">
+                      {match.homeScore} - {match.awayScore}
+                    </span>
+                  </div>
+                  <span className="text-gray-400 text-sm flex-1 text-right">{match.awayTeam}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Olympijská pauza info */}
+      {olympicMessage && (
+        <div className="bg-blue-900/30 rounded-xl p-3 border border-blue-500/30 mt-3">
+          <div className="flex items-center gap-2 text-blue-300 text-sm">
+            <span>🏔️</span>
+            <span>{olympicMessage}</span>
           </div>
         </div>
       )}
