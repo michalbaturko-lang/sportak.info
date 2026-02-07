@@ -54,6 +54,7 @@ export default function TeamsPage() {
                   src={team.stadiumImageUrl}
                   alt={team.stadium}
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                  referrerPolicy="no-referrer"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent" />
                 <div className="absolute bottom-2 left-3 text-white text-sm font-semibold">

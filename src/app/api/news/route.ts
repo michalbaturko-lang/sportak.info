@@ -21,7 +21,7 @@ const RSS_FEEDS = [
 async function parseRSSFeed(feedUrl: string, source: string, icon: string): Promise<NewsItem[]> {
   try {
     const response = await fetch(feedUrl, {
-      next: { revalidate: 300 }
+      next: { revalidate: 3600 } // Cache na 1 hodinu
     })
 
     if (!response.ok) return []
@@ -40,16 +40,17 @@ async function parseRSSFeed(feedUrl: string, source: string, icon: string): Prom
       const pubDate = item.match(/<pubDate>(.*?)<\/pubDate>/)?.[1] || ''
 
       let category: 'fotbal' | 'hokej' | 'ostatni' = 'ostatni'
-      const lowerTitle = title.toLowerCase()
-      if (lowerTitle.includes('fotbal') || lowerTitle.includes('liga') || lowerTitle.includes('gól') ||
-          lowerTitle.includes('premier') || (lowerTitle.includes('sparta') && !lowerTitle.includes('hokej'))) {
-        category = 'fotbal'
-      } else if (lowerTitle.includes('hokej') || lowerTitle.includes('extraliga') || lowerTitle.includes('nhl')) {
+      const lowerTitle = (title + ' ' + description).toLowerCase()
+      if (lowerTitle.includes('hokej') || lowerTitle.includes('extralig') || lowerTitle.includes('nhl') ||
+          lowerTitle.includes('brusle') || lowerTitle.includes('play-off') || lowerTitle.includes('play off')) {
         category = 'hokej'
+      } else if (lowerTitle.includes('fotbal') || lowerTitle.includes('premier') || lowerTitle.includes('gól') ||
+          lowerTitle.includes('liga') || lowerTitle.includes('bundeslig') || lowerTitle.includes('champions')) {
+        category = 'fotbal'
       }
 
       items.push({
-        id: `${source}-${Date.now()}-${Math.random()}`,
+        id: `${source}-${items.length}`,
         title: title.replace(/<[^>]*>/g, '').trim(),
         description: description.replace(/<[^>]*>/g, '').substring(0, 200).trim(),
         link,
@@ -71,70 +72,75 @@ async function parseRSSFeed(feedUrl: string, source: string, icon: string): Prom
 function getFallbackNews(): NewsItem[] {
   const now = new Date().toISOString()
   return [
+    // === HOKEJ ===
     {
       id: 'fb-1',
-      title: 'Arsenal porazil Manchester City 2:1 a přiblížil se čelu tabulky',
-      description: 'Gunners předvedli skvělý výkon na Emirates Stadium. Saka a Havertz vstřelili góly, Haaland pouze snížil z penalty.',
+      title: 'Sparta Praha porazila Pardubice 4:3 a upevňuje vedení v extralize',
+      description: 'Řepík s Chlapíkem vedli Spartu k důležitému vítězství nad přímým konkurentem. Pražané mají náskok 5 bodů na čele tabulky.',
       link: '#',
       source: 'Sportak.info',
-      sourceIcon: '⚽',
+      sourceIcon: '🏒',
       pubDate: now,
-      category: 'fotbal'
+      category: 'hokej'
     },
     {
       id: 'fb-2',
-      title: 'Liverpool drtí Tottenham 3:0 - Salah s hattrickem',
-      description: 'Mohamed Salah zářil na Anfieldu a třemi góly sestřelil Spurs. Liverpool upevňuje pozici na čele Premier League.',
-      link: '#',
-      source: 'Sportak.info',
-      sourceIcon: '⚽',
-      pubDate: now,
-      category: 'fotbal'
-    },
-    {
-      id: 'fb-3',
-      title: 'Sparta Praha porazila Třinec 4:2 a posiluje vedení v extralize',
-      description: 'Řepík s Chlapíkem vedli Spartu k důležitému vítězství. Pražané mají náskok 5 bodů na druhé Pardubice.',
+      title: 'Třinec porazil Litvínov 2:1 - Oceláři jsou zpět ve formě',
+      description: 'Oceláři Třinec pokračují v sérii výher. Gólman Mazanec chytil 35 střel a byl hvězdou zápasu.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '🏒',
       pubDate: now,
       category: 'hokej'
     },
+    // === FOTBAL ===
     {
-      id: 'fb-4',
-      title: 'Palmer zářil v remíze Chelsea s Aston Villou 1:1',
-      description: 'Cole Palmer vstřelil nádherný gól z přímého kopu, ale Watkins vyrovnal hlavičkou v závěru.',
+      id: 'fb-3',
+      title: 'Liverpool porazil Manchester City 2:0 a vede Premier League',
+      description: 'Mohamed Salah a Diogo Jota sestřelili Citizens na Anfieldu. Liverpool má na čele tabulky už 7bodový náskok.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '⚽',
       pubDate: now,
       category: 'fotbal'
+    },
+    // === HOKEJ ===
+    {
+      id: 'fb-4',
+      title: 'Liberec drtí Vítkovice 5:2 - Bílí Tygři ukazují sílu',
+      description: 'Liberec předvedl dominantní výkon a s přehledem zvítězil nad Vítkovicemi. Filippi zazářil dvěma góly.',
+      link: '#',
+      source: 'Sportak.info',
+      sourceIcon: '🏒',
+      pubDate: now,
+      category: 'hokej'
     },
     {
       id: 'fb-5',
-      title: 'Pardubice potvrdily formu - Liberec poražen 3:1',
-      description: 'Dynamo Pardubice pokračuje ve skvělé sérii a upevňuje druhou příčku v tabulce extraligy.',
+      title: 'Plzeň otočila zápas v Brně - výhra 3:2',
+      description: 'Škoda Plzeň předvedla skvělý obrat ze stavu 0:2 a odvezla z Brna tři body. Gulaš rozhodl v prodloužení.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '🏒',
       pubDate: now,
       category: 'hokej'
     },
+    // === FOTBAL ===
     {
       id: 'fb-6',
-      title: 'Haaland vstřelil 20. gól sezóny - vede tabulku střelců',
-      description: 'Erling Haaland pokračuje v neuvěřitelné gólové produktivitě. S 20 góly jasně vede tabulku střelců Premier League.',
+      title: 'Arsenal porazil Aston Villu 1:0 díky gólu Saky',
+      description: 'Bukayo Saka rozhodl zápas v 73. minutě parádní ranou z hranice vápna. Arsenal drží druhé místo.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '⚽',
       pubDate: now,
       category: 'fotbal'
     },
+    // === HOKEJ ===
     {
       id: 'fb-7',
-      title: 'Plzeň překvapila v Brně - výhra 3:2 po obratu',
-      description: 'Škoda Plzeň otočila nepříznivý stav z 0:2 a po senzačním obratu vyhrála v Brně.',
+      title: 'Č. Budějovice přejely Kladno 4:1 - Motor válí doma',
+      description: 'Jihočeši nepustili Kladno do hry a po přesvědčivém výkonu berou tři body.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '🏒',
@@ -143,8 +149,19 @@ function getFallbackNews(): NewsItem[] {
     },
     {
       id: 'fb-8',
-      title: 'Newcastle United porazil Bournemouth a je v TOP 4',
-      description: 'Isak a Gordon zařídili dvěma góly výhru Strak. Newcastle se vrací do čtyřky.',
+      title: 'Pardubice před play-off posilují - přichází útočník z KHL',
+      description: 'Dynamo Pardubice oznámilo příchod zkušeného útočníka z KHL. Posila by měla pomoci v boji o titul.',
+      link: '#',
+      source: 'Sportak.info',
+      sourceIcon: '🏒',
+      pubDate: now,
+      category: 'hokej'
+    },
+    // === FOTBAL ===
+    {
+      id: 'fb-9',
+      title: 'Chelsea porazila West Ham 3:1 - Palmer s dvěma góly',
+      description: 'Cole Palmer zazářil dvěma góly a přihrávkou. Chelsea se po výhře drží v první šestce Premier League.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '⚽',
@@ -152,9 +169,20 @@ function getFallbackNews(): NewsItem[] {
       category: 'fotbal'
     },
     {
-      id: 'fb-9',
-      title: 'Kladno šokuje - výhra v Mladé Boleslavi 4:3',
-      description: 'Rytíři Kladno vyhráli dramatický zápas a dál bojují o záchranu v nejvyšší soutěži.',
+      id: 'fb-10',
+      title: 'Haaland vstřelil 20. gól sezóny - vede tabulku střelců PL',
+      description: 'Erling Haaland pokračuje v neuvěřitelné produktivitě. S 20 góly jasně vede tabulku střelců Premier League.',
+      link: '#',
+      source: 'Sportak.info',
+      sourceIcon: '⚽',
+      pubDate: now,
+      category: 'fotbal'
+    },
+    // === HOKEJ ===
+    {
+      id: 'fb-11',
+      title: 'Tabulka extraligy: Sparta vede, boj o play-off houstne',
+      description: 'Do konce základní části zbývá 4 kol. O poslední místo v play-off bojují Kladno, Karlovy Vary a Mladá Boleslav.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '🏒',
@@ -162,9 +190,9 @@ function getFallbackNews(): NewsItem[] {
       category: 'hokej'
     },
     {
-      id: 'fb-10',
-      title: 'Přestupové okno: Kdo přišel a kdo odešel v Premier League?',
-      description: 'Přehled všech zimních přestupů v anglické Premier League. Největší posilou je...',
+      id: 'fb-12',
+      title: 'Newcastle porazil Tottenham 2:1 díky gólu Isaka',
+      description: 'Alexander Isak rozhodl derby v 85. minutě. Newcastle pokračuje ve skvělé domácí formě.',
       link: '#',
       source: 'Sportak.info',
       sourceIcon: '⚽',
@@ -176,7 +204,6 @@ function getFallbackNews(): NewsItem[] {
 
 export async function GET() {
   try {
-    // Fetch ze všech zdrojů paralelně
     const allNewsPromises = RSS_FEEDS.map(feed =>
       parseRSSFeed(feed.url, feed.source, feed.icon)
     )
@@ -184,14 +211,12 @@ export async function GET() {
     const allNewsArrays = await Promise.all(allNewsPromises)
     const allNews = allNewsArrays.flat()
 
-    // Seřadit podle data
     allNews.sort((a, b) => {
       const dateA = new Date(a.pubDate).getTime() || 0
       const dateB = new Date(b.pubDate).getTime() || 0
       return dateB - dateA
     })
 
-    // Pokud RSS nefunguje, použij fallback novinky
     if (allNews.length === 0) {
       return NextResponse.json({
         news: getFallbackNews(),

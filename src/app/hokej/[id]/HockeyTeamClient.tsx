@@ -95,6 +95,7 @@ export default function HockeyTeamClient({ team }: { team: HockeyTeam }) {
                 src={team.arenaImageUrl}
                 alt={`Aréna ${team.arenaName}`}
                 className="w-full h-64 object-cover"
+                referrerPolicy="no-referrer"
               />
               <div className="p-4">
                 <h3 className="text-xl font-semibold text-white">{team.arenaName}</h3>

@@ -40,7 +40,6 @@ export default function LiveMatches() {
     return () => clearInterval(interval)
   }, [])
 
-  const liveMatches = matches.filter(m => m.status === 'live')
   const scheduledMatches = matches.filter(m => m.status === 'scheduled')
   const finishedMatches = matches.filter(m => m.status === 'finished')
 
@@ -62,51 +61,18 @@ export default function LiveMatches() {
     <div className="bg-slate-800/50 rounded-2xl p-6 border border-slate-700/50">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-white flex items-center gap-2">
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-          </span>
-          Zivy vysledky
+          <span>⚽🏒</span>
+          Výsledky zápasů
         </h3>
         <span className="text-xs text-gray-500">
-          Aktualizovano: {lastUpdate}
+          {lastUpdate}
         </span>
       </div>
-
-      {liveMatches.length > 0 && (
-        <div className="mb-4">
-          <div className="text-xs text-red-400 font-semibold mb-2 uppercase tracking-wide">
-            Prave se hraje
-          </div>
-          <div className="space-y-2">
-            {liveMatches.map((match) => (
-              <div
-                key={match.id}
-                className="bg-gradient-to-r from-red-900/30 to-slate-800/50 rounded-xl p-3 border border-red-500/30"
-              >
-                <div className="flex items-center justify-between text-xs text-gray-400 mb-1">
-                  <span>{match.competitionIcon} {match.competition}</span>
-                  <span className="text-red-400 font-semibold animate-pulse">{match.minute}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-semibold text-sm flex-1">{match.homeTeam}</span>
-                  <div className="bg-slate-700 rounded-lg px-3 py-1 mx-2">
-                    <span className="text-xl font-bold text-white">
-                      {match.homeScore} - {match.awayScore}
-                    </span>
-                  </div>
-                  <span className="text-white font-semibold text-sm flex-1 text-right">{match.awayTeam}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
 
       {scheduledMatches.length > 0 && (
         <div className="mb-4">
           <div className="text-xs text-blue-400 font-semibold mb-2 uppercase tracking-wide">
-            Dnes se hraje
+            Nadcházející zápasy
           </div>
           <div className="space-y-2">
             {scheduledMatches.map((match) => (
@@ -134,7 +100,7 @@ export default function LiveMatches() {
       {finishedMatches.length > 0 && (
         <div>
           <div className="text-xs text-green-400 font-semibold mb-2 uppercase tracking-wide">
-            Dokoncene
+            Dokončené
           </div>
           <div className="space-y-2">
             {finishedMatches.map((match) => (
@@ -163,7 +129,7 @@ export default function LiveMatches() {
 
       {matches.length === 0 && (
         <p className="text-gray-500 text-center py-4">
-          Zadne zapasy k zobrazeni
+          Žádné zápasy k zobrazení
         </p>
       )}
     </div>
