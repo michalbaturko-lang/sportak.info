@@ -32,7 +32,6 @@ export default function LiveNews() {
     }
 
     fetchNews()
-    // Aktualizace každých 5 minut
     const interval = setInterval(fetchNews, 300000)
     return () => clearInterval(interval)
   }, [])
@@ -49,8 +48,8 @@ export default function LiveNews() {
       const hours = Math.floor(diff / (1000 * 60 * 60))
       const minutes = Math.floor(diff / (1000 * 60))
 
-      if (minutes < 60) return `Před ${minutes} min`
-      if (hours < 24) return `Před ${hours} hod`
+      if (minutes < 60) return `Pred ${minutes} min`
+      if (hours < 24) return `Pred ${hours} hod`
       return date.toLocaleDateString('cs-CZ')
     } catch {
       return ''
@@ -79,10 +78,9 @@ export default function LiveNews() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h2 className="text-2xl font-bold text-white flex items-center gap-3">
-          <span className="text-3xl">📰</span> Živé novinky
+          <span className="text-3xl">📰</span> Novinky
         </h2>
 
-        {/* Filtry */}
         <div className="flex gap-2">
           <button
             onClick={() => setFilter('all')}
@@ -92,7 +90,7 @@ export default function LiveNews() {
                 : 'bg-slate-700 text-gray-300 hover:bg-slate-600'
             }`}
           >
-            Vše
+            Vse
           </button>
           <button
             onClick={() => setFilter('fotbal')}
@@ -102,7 +100,7 @@ export default function LiveNews() {
                 : 'bg-slate-700 text-gray-300 hover:bg-slate-600'
             }`}
           >
-            ⚽ Fotbal
+            Fotbal
           </button>
           <button
             onClick={() => setFilter('hokej')}
@@ -112,12 +110,11 @@ export default function LiveNews() {
                 : 'bg-slate-700 text-gray-300 hover:bg-slate-600'
             }`}
           >
-            🏒 Hokej
+            Hokej
           </button>
         </div>
       </div>
 
-      {/* Hlavní zpráva */}
       {filteredNews.length > 0 && (
         <a
           href={filteredNews[0].link}
@@ -127,7 +124,7 @@ export default function LiveNews() {
         >
           <div className="flex items-center gap-2 mb-2">
             <span className="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-              HLAVNÍ ZPRÁVA
+              HLAVNI ZPRAVA
             </span>
             <span className="text-gray-400 text-sm">
               {filteredNews[0].sourceIcon} {filteredNews[0].source}
@@ -141,7 +138,6 @@ export default function LiveNews() {
         </a>
       )}
 
-      {/* Ostatní zprávy */}
       <div className="grid md:grid-cols-2 gap-4">
         {filteredNews.slice(1, 9).map((item) => (
           <a
@@ -172,7 +168,7 @@ export default function LiveNews() {
 
       {filteredNews.length === 0 && (
         <div className="text-center py-8 text-gray-500">
-          <p>Žádné novinky k zobrazení</p>
+          <p>Zadne novinky k zobrazeni</p>
         </div>
       )}
     </div>
